@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#080a08">
+<meta name="theme-color" content="#0a0806">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GAINS_">
@@ -13,16 +13,16 @@
 <title>GAINS_</title>
 <style>
   :root{
-    --bg:#080a08;
-    --surface:#0f130f;
-    --surface2:#151b15;
-    --line:#22301f;
-    --green:#39ff6a;
-    --green-dim:#1e8f3e;
+    --bg:#0a0806;
+    --surface:#130f0d;
+    --surface2:#1b1512;
+    --line:#302219;
+    --green:#ff5a1f;
+    --green-dim:#c23a0e;
     --amber:#ffb020;
     --red:#ff4d4d;
-    --text:#c9f7d3;
-    --text-dim:#5c7a63;
+    --text:#f5ded0;
+    --text-dim:#7a6355;
     --font-mono: 'Courier New', ui-monospace, 'SF Mono', Menlo, monospace;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -38,21 +38,21 @@
   body::before{
     content:"";
     position:fixed; inset:0;
-    background:repeating-linear-gradient(0deg, rgba(57,255,106,0.035) 0px, rgba(57,255,106,0.035) 1px, transparent 1px, transparent 3px);
+    background:repeating-linear-gradient(0deg, rgba(255,90,31,0.035) 0px, rgba(255,90,31,0.035) 1px, transparent 1px, transparent 3px);
     pointer-events:none;
     z-index:1000;
   }
   body::after{
     content:"";
     position:fixed; inset:0;
-    background:radial-gradient(ellipse at 50% 0%, rgba(57,255,106,0.06), transparent 60%);
+    background:radial-gradient(ellipse at 50% 0%, rgba(255,90,31,0.06), transparent 60%);
     pointer-events:none;
     z-index:0;
   }
   #app{ position:relative; z-index:2; max-width:520px; margin:0 auto; padding:16px 16px 100px; min-height:100vh;}
 
   header{ padding:18px 4px 14px; border-bottom:1px solid var(--line); margin-bottom:16px;}
-  .logo{ font-size:26px; font-weight:700; letter-spacing:2px; color:var(--green); text-shadow:0 0 12px rgba(57,255,106,0.5);}
+  .logo{ font-size:26px; font-weight:700; letter-spacing:2px; color:var(--green); text-shadow:0 0 12px rgba(255,90,31,0.5);}
   .logo::after{ content:"_"; animation:blink 1.1s steps(1) infinite;}
   @keyframes blink{ 50%{opacity:0;} }
   .subline{ font-size:11px; color:var(--text-dim); letter-spacing:1px; margin-top:4px; text-transform:uppercase;}
@@ -63,7 +63,7 @@
     font-family:var(--font-mono); font-size:11px; letter-spacing:0.5px;
     padding:9px 4px; border-radius:3px; cursor:pointer; white-space:nowrap; text-transform:uppercase;
   }
-  nav button.active{ background:var(--green-dim); color:#eafff0; box-shadow:0 0 10px rgba(57,255,106,0.25);}
+  nav button.active{ background:var(--green-dim); color:#eafff0; box-shadow:0 0 10px rgba(255,90,31,0.25);}
 
   .card{ background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:14px; margin-bottom:12px;}
   .card-title{ font-size:11px; color:var(--green); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;}
@@ -112,10 +112,10 @@
 
   .chip{ display:inline-block; font-size:9px; padding:2px 6px; border-radius:2px; letter-spacing:0.5px; text-transform:uppercase;}
   .chip.push{ background:rgba(255,77,77,0.15); color:var(--red); border:1px solid var(--red);}
-  .chip.pull{ background:rgba(57,255,106,0.15); color:var(--green); border:1px solid var(--green-dim);}
+  .chip.pull{ background:rgba(255,90,31,0.15); color:var(--green); border:1px solid var(--green-dim);}
   .chip.legs{ background:rgba(255,176,32,0.15); color:var(--amber); border:1px solid var(--amber);}
   .chip.peito{ background:rgba(255,77,77,0.15); color:var(--red); border:1px solid var(--red);}
-  .chip.costas{ background:rgba(57,255,106,0.15); color:var(--green); border:1px solid var(--green-dim);}
+  .chip.costas{ background:rgba(255,90,31,0.15); color:var(--green); border:1px solid var(--green-dim);}
   .chip.perna{ background:rgba(255,176,32,0.15); color:var(--amber); border:1px solid var(--amber);}
 
   .supp-item{ display:flex; align-items:center; justify-content:space-between; padding:10px; background:var(--surface2); border:1px solid var(--line); border-radius:4px; margin-bottom:8px;}
@@ -323,7 +323,8 @@ function renderHoje(){
     <div class="card">
       <div class="card-title">TREINO DE HOJE</div>
       ${wLog ? `<div class="row"><span class="label">Tipo</span><span class="chip ${wLog.type}">${wLog.type}</span></div>
-                <div class="row"><span class="label">Exercícios logados</span><span class="val green">${wLog.exercises.length}</span></div>`
+                <div class="row"><span class="label">Exercícios logados</span><span class="val green">${wLog.exercises.length}</span></div>
+                <div class="row"><span class="label">Status</span><span class="val ${wLog.finished?'green':'amber'}">${wLog.finished?'✓ finalizado':'em andamento'}</span></div>`
              : `<div class="empty">Nenhum treino registrado hoje. Vai na aba TREINO pra começar.</div>`}
     </div>
 
@@ -385,9 +386,11 @@ function renderTreino(){
     <div class="card">
       <div class="card-title">
         TREINO DE HOJE <span class="chip ${wLog.type}">${wLog.type}</span>
+        ${wLog.finished ? '<span class="chip" style="background:rgba(255,90,31,0.15); color:var(--green); border:1px solid var(--green-dim);">FINALIZADO</span>' : ''}
       </div>
       <div id="ex-list"></div>
-      <button class="btn ghost" onclick="finishWorkout()">FINALIZAR TREINO</button>
+      <button class="btn ghost" onclick="backFromWorkout()">VOLTAR</button>
+      <button class="btn" onclick="finishWorkout()">FINALIZAR TREINO</button>
     </div>
     <div class="card">
       <div class="card-title">HISTÓRICO RECENTE</div>
@@ -477,7 +480,16 @@ async function updateSet(exi, si, field, value){
   await storeSet(SKEY.workoutLogs, state.workoutLogs);
 }
 
+function backFromWorkout(){
+  state.tab = 'hoje';
+  render();
+}
+
 async function finishWorkout(){
+  const today = todayStr();
+  if(state.workoutLogs[today]) state.workoutLogs[today].finished = true;
+  await storeSet(SKEY.workoutLogs, state.workoutLogs);
+  state.tab = 'hoje';
   render();
 }
 
