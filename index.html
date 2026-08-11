@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080a08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GAINS_">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>GAINS_</title>
+<style>
+  :root{
+    --bg:#080a08;
+    --surface:#0f130f;
+    --surface2:#151b15;
+    --line:#22301f;
+    --green:#39ff6a;
+    --green-dim:#1e8f3e;
+    --amber:#ffb020;
+    --red:#ff4d4d;
+    --text:#c9f7d3;
+    --text-dim:#5c7a63;
+    --font-mono: 'Courier New', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-mono);
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:repeating-linear-gradient(0deg, rgba(57,255,106,0.035) 0px, rgba(57,255,106,0.035) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:1000;
+  }
+  body::after{
+    content:"";
+    position:fixed; inset:0;
+    background:radial-gradient(ellipse at 50% 0%, rgba(57,255,106,0.06), transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+  #app{ position:relative; z-index:2; max-width:520px; margin:0 auto; padding:16px 16px 100px; min-height:100vh;}
+
+  header{ padding:18px 4px 14px; border-bottom:1px solid var(--line); margin-bottom:16px;}
+  .logo{ font-size:26px; font-weight:700; letter-spacing:2px; color:var(--green); text-shadow:0 0 12px rgba(57,255,106,0.5);}
+  .logo::after{ content:"_"; animation:blink 1.1s steps(1) infinite;}
+  @keyframes blink{ 50%{opacity:0;} }
+  .subline{ font-size:11px; color:var(--text-dim); letter-spacing:1px; margin-top:4px; text-transform:uppercase;}
+
+  nav{ display:flex; gap:6px; margin-bottom:18px; border:1px solid var(--line); background:var(--surface); border-radius:4px; padding:4px; overflow-x:auto;}
+  nav button{
+    flex:1; background:transparent; border:none; color:var(--text-dim);
+    font-family:var(--font-mono); font-size:11px; letter-spacing:0.5px;
+    padding:9px 4px; border-radius:3px; cursor:pointer; white-space:nowrap; text-transform:uppercase;
+  }
+  nav button.active{ background:var(--green-dim); color:#eafff0; box-shadow:0 0 10px rgba(57,255,106,0.25);}
+
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:14px; margin-bottom:12px;}
+  .card-title{ font-size:11px; color:var(--green); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;}
+  .row{ display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13px;}
+  .row:last-child{ border-bottom:none;}
+  .label{ color:var(--text-dim);}
+  .val{ color:var(--text); font-weight:600;}
+  .val.green{ color:var(--green);}
+  .val.amber{ color:var(--amber);}
+  .val.red{ color:var(--red);}
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .stat-box{ background:var(--surface2); border:1px solid var(--line); border-radius:4px; padding:10px; text-align:center;}
+  .stat-num{ font-size:20px; font-weight:700; color:var(--green);}
+  .stat-lbl{ font-size:9px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase; margin-top:2px;}
+
+  .bar-track{ height:8px; background:var(--surface2); border-radius:4px; overflow:hidden; margin-top:6px; border:1px solid var(--line);}
+  .bar-fill{ height:100%; background:linear-gradient(90deg, var(--green-dim), var(--green)); transition:width .3s;}
+  .bar-fill.over{ background:linear-gradient(90deg, var(--amber), var(--red));}
+
+  input, select{
+    width:100%; background:var(--surface2); border:1px solid var(--line); color:var(--text);
+    font-family:var(--font-mono); font-size:13px; padding:9px 10px; border-radius:3px; margin-top:4px;
+  }
+  input:focus, select:focus{ outline:none; border-color:var(--green-dim);}
+  label.field{ font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-top:10px;}
+
+  .btn{
+    background:var(--green-dim); color:#eafff0; border:none; padding:10px 14px;
+    font-family:var(--font-mono); font-size:12px; letter-spacing:1px; text-transform:uppercase;
+    border-radius:3px; cursor:pointer; margin-top:12px; width:100%;
+  }
+  .btn:active{ transform:scale(0.98);}
+  .btn.ghost{ background:transparent; border:1px solid var(--line); color:var(--text-dim);}
+  .btn.small{ width:auto; padding:6px 10px; font-size:10px; margin-top:0;}
+  .btn.danger{ background:transparent; border:1px solid var(--red); color:var(--red);}
+
+  .ex-item{ background:var(--surface2); border:1px solid var(--line); border-radius:4px; padding:10px; margin-bottom:8px;}
+  .ex-head{ display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; color:var(--text);}
+  .set-row{ display:grid; grid-template-columns:24px 1fr 1fr 28px; gap:6px; align-items:center; margin-top:6px;}
+  .set-row span{ font-size:10px; color:var(--text-dim); text-align:center;}
+  .set-row input{ padding:6px 8px; font-size:12px; margin-top:0;}
+  .rm-set{ background:transparent; border:none; color:var(--red); font-size:14px; cursor:pointer;}
+  .add-set{ font-size:11px; color:var(--green); background:transparent; border:1px dashed var(--green-dim); border-radius:3px; padding:5px; width:100%; margin-top:6px; cursor:pointer;}
+  .pr-tag{ font-size:9px; color:var(--bg); background:var(--amber); padding:1px 5px; border-radius:2px; letter-spacing:0.5px; margin-left:6px;}
+
+  .chip{ display:inline-block; font-size:9px; padding:2px 6px; border-radius:2px; letter-spacing:0.5px; text-transform:uppercase;}
+  .chip.push{ background:rgba(255,77,77,0.15); color:var(--red); border:1px solid var(--red);}
+  .chip.pull{ background:rgba(57,255,106,0.15); color:var(--green); border:1px solid var(--green-dim);}
+  .chip.legs{ background:rgba(255,176,32,0.15); color:var(--amber); border:1px solid var(--amber);}
+  .chip.peito{ background:rgba(255,77,77,0.15); color:var(--red); border:1px solid var(--red);}
+  .chip.costas{ background:rgba(57,255,106,0.15); color:var(--green); border:1px solid var(--green-dim);}
+  .chip.perna{ background:rgba(255,176,32,0.15); color:var(--amber); border:1px solid var(--amber);}
+
+  .supp-item{ display:flex; align-items:center; justify-content:space-between; padding:10px; background:var(--surface2); border:1px solid var(--line); border-radius:4px; margin-bottom:8px;}
+  .supp-name{ font-size:13px;}
+  .supp-sub{ font-size:10px; color:var(--text-dim); margin-top:2px;}
+  .check{ width:26px; height:26px; border:2px solid var(--green-dim); border-radius:4px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; color:transparent;}
+  .check.done{ background:var(--green-dim); color:#eafff0;}
+
+  .streak{ font-size:11px; color:var(--amber);}
+
+  svg text{ font-family:var(--font-mono); }
+  .empty{ text-align:center; color:var(--text-dim); font-size:12px; padding:20px 10px;}
+
+  .weight-log{ display:flex; gap:8px;}
+  .weight-log input{ flex:1;}
+  .weight-log button{ width:auto; padding:0 16px; margin-top:4px;}
+
+  ::-webkit-scrollbar{ height:4px; width:4px;}
+  ::-webkit-scrollbar-thumb{ background:var(--green-dim);}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">GAINS_</div>
+    <div class="subline">hipertrofia natural // tracking diário</div>
+  </header>
+
+  <nav id="tabs"></nav>
+  <div id="content"></div>
+</div>
+
+<script>
+// ---------- STORAGE HELPERS ----------
+const SKEY = {
+  profile: 'gains:profile',
+  weights: 'gains:weights',
+  diet: 'gains:diet-log',
+  workoutTemplate: 'gains:workout-template',
+  workoutLogs: 'gains:workout-logs',
+  supps: 'gains:supp-log',
+  supplist: 'gains:supp-list',
+  foodDb: 'gains:food-db'
+};
+
+async function storeGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    if(raw === null) return fallback;
+    return JSON.parse(raw);
+  }catch(e){ return fallback; }
+}
+async function storeSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }
+  catch(e){ console.error('storage error', e); }
+}
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+function fmtDate(s){
+  const [y,m,d] = s.split('-');
+  return `${d}/${m}`;
+}
+
+// ---------- DEFAULT DATA ----------
+const DEFAULT_PROFILE = { weightKg:66, heightCm:170, calTarget:2900, proteinTarget:135 };
+
+const DEFAULT_TEMPLATE = {
+  costas: ['Puxada alta máquina articulada','Puxada alta supinada','Remada cavalinho','Extensão de tronco no banco romano','Bíceps scott máquina','Rosca direta 21','Bíceps martelo alternado','Flexão de punho halteres'],
+  peito: ['Supino reto barra','Crucifixo máquina','Cross over polia média','Desenvolvimento articulado','Elevação frontal c/ anilha','Tríceps testa polia alta','Tríceps no graviton','Bike'],
+  perna: ['Agachamento smith','Leg 45','Leg horizontal','Cadeira extensora unilateral','Cadeira adutora','Cadeira flexora','Gêmeos sentado','Gêmeos em pé','Prancha']
+};
+
+const DEFAULT_SUPPLIST = [
+  {id:'creatina', name:'Creatina', sub:'3-5g — qualquer horário'},
+  {id:'whey', name:'Whey Protein', sub:'pós-treino ou entre refeições'},
+  {id:'citrulina', name:'Citrulina Malato', sub:'6-8g pré-treino'}
+];
+
+// valores aproximados por 100g (base TACO / tabelas nutricionais padrão)
+const DEFAULT_FOOD_DB = [
+  {name:'Arroz branco cozido', cal:128, prot:2.5},
+  {name:'Arroz integral cozido', cal:124, prot:2.6},
+  {name:'Feijão carioca cozido', cal:76, prot:4.8},
+  {name:'Frango peito grelhado', cal:159, prot:32},
+  {name:'Frango coxa/sobrecoxa assada', cal:206, prot:26},
+  {name:'Carne bovina patinho grelhada', cal:219, prot:35},
+  {name:'Carne moída refogada', cal:212, prot:26},
+  {name:'Ovo cozido', cal:155, prot:13},
+  {name:'Ovo frito', cal:196, prot:14},
+  {name:'Atum em água (lata)', cal:116, prot:25},
+  {name:'Tilápia grelhada', cal:128, prot:26},
+  {name:'Batata doce cozida', cal:86, prot:1.6},
+  {name:'Batata inglesa cozida', cal:52, prot:1.9},
+  {name:'Macarrão cozido', cal:158, prot:5.8},
+  {name:'Pão francês', cal:300, prot:8},
+  {name:'Pão de forma integral', cal:253, prot:9.4},
+  {name:'Tapioca (goma hidratada)', cal:240, prot:0.6},
+  {name:'Aveia em flocos', cal:394, prot:14},
+  {name:'Banana', cal:89, prot:1.1},
+  {name:'Maçã', cal:56, prot:0.3},
+  {name:'Leite integral', cal:61, prot:3.2},
+  {name:'Iogurte natural', cal:51, prot:4.1},
+  {name:'Queijo minas frescal', cal:264, prot:17.4},
+  {name:'Requeijão', cal:257, prot:9.6},
+  {name:'Whey protein (pó)', cal:400, prot:80},
+  {name:'Amendoim', cal:567, prot:25.8},
+  {name:'Pasta de amendoim', cal:588, prot:25},
+  {name:'Azeite de oliva', cal:884, prot:0},
+  {name:'Abacate', cal:96, prot:1.2},
+  {name:'Brócolis cozido', cal:25, prot:2.1},
+];
+
+// ---------- STATE ----------
+let state = {
+  tab:'hoje',
+  profile:null,
+  weights:[],
+  diet:{},
+  template:null,
+  workoutLogs:{},
+  supps:{},
+  supplist:null,
+  foodDb:null,
+  addMode:'db'
+};
+
+async function loadAll(){
+  state.profile = await storeGet(SKEY.profile, DEFAULT_PROFILE);
+  state.weights = await storeGet(SKEY.weights, []);
+  state.diet = await storeGet(SKEY.diet, {});
+  state.template = await storeGet(SKEY.workoutTemplate, DEFAULT_TEMPLATE);
+  state.workoutLogs = await storeGet(SKEY.workoutLogs, {});
+  state.supps = await storeGet(SKEY.supps, {});
+  state.supplist = await storeGet(SKEY.supplist, DEFAULT_SUPPLIST);
+  state.foodDb = await storeGet(SKEY.foodDb, DEFAULT_FOOD_DB);
+}
+
+// ---------- TABS ----------
+const TABS = [
+  {id:'hoje', label:'Hoje'},
+  {id:'treino', label:'Treino'},
+  {id:'dieta', label:'Dieta'},
+  {id:'peso', label:'Peso'},
+  {id:'supl', label:'Suplem.'},
+];
+
+function renderTabs(){
+  const nav = document.getElementById('tabs');
+  nav.innerHTML = '';
+  TABS.forEach(t=>{
+    const b = document.createElement('button');
+    b.textContent = t.label;
+    b.className = state.tab === t.id ? 'active' : '';
+    b.onclick = ()=>{ state.tab = t.id; render(); };
+    nav.appendChild(b);
+  });
+}
+
+// ---------- HOME / TODAY ----------
+function renderHoje(){
+  const c = document.getElementById('content');
+  const today = todayStr();
+  const dLog = state.diet[today] || {cal:0, protein:0};
+  const calPct = Math.min(100, Math.round((dLog.cal / state.profile.calTarget)*100));
+  const protPct = Math.min(100, Math.round((dLog.protein / state.profile.proteinTarget)*100));
+  const suppToday = state.supps[today] || {};
+  const suppDoneCount = state.supplist.filter(s=>suppToday[s.id]).length;
+  const lastWeight = state.weights.length ? state.weights[state.weights.length-1] : null;
+  const wLog = state.workoutLogs[today];
+
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-title">RESUMO DE HOJE — ${fmtDate(today)}</div>
+      <div class="grid2">
+        <div class="stat-box">
+          <div class="stat-num">${dLog.cal||0}</div>
+          <div class="stat-lbl">kcal / ${state.profile.calTarget}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${dLog.protein||0}g</div>
+          <div class="stat-lbl">proteína / ${state.profile.proteinTarget}g</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="row"><span class="label">Calorias</span><span class="val ${calPct>110?'amber':'green'}">${calPct}%</span></div>
+        <div class="bar-track"><div class="bar-fill ${calPct>110?'over':''}" style="width:${Math.min(calPct,100)}%"></div></div>
+        <div class="row" style="margin-top:8px;"><span class="label">Proteína</span><span class="val green">${protPct}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${protPct}%"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">SUPLEMENTOS <span class="streak">${suppDoneCount}/${state.supplist.length}</span></div>
+      ${state.supplist.map(s=>`
+        <div class="row">
+          <span class="label">${s.name}</span>
+          <span class="val ${suppToday[s.id]?'green':''}">${suppToday[s.id]?'✓ feito':'pendente'}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-title">TREINO DE HOJE</div>
+      ${wLog ? `<div class="row"><span class="label">Tipo</span><span class="chip ${wLog.type}">${wLog.type}</span></div>
+                <div class="row"><span class="label">Exercícios logados</span><span class="val green">${wLog.exercises.length}</span></div>`
+             : `<div class="empty">Nenhum treino registrado hoje. Vai na aba TREINO pra começar.</div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-title">PESO CORPORAL</div>
+      ${lastWeight ? `<div class="row"><span class="label">Última medição (${fmtDate(lastWeight.date)})</span><span class="val green">${lastWeight.value} kg</span></div>`
+                    : `<div class="empty">Nenhum registro de peso ainda.</div>`}
+    </div>
+  `;
+}
+
+// ---------- TREINO ----------
+function classifyDay(){
+  // sugestão baseada no dia da semana, apenas indicativo
+  const day = new Date().getDay();
+  const map = {1:'costas',2:'peito',3:'perna',4:'costas',5:'peito',6:'perna',0:'perna'};
+  return map[day];
+}
+
+function bestSetWeight(exName){
+  // find max weight ever logged for this exercise
+  let max = 0;
+  Object.values(state.workoutLogs).forEach(log=>{
+    (log.exercises||[]).forEach(ex=>{
+      if(ex.name === exName){
+        (ex.sets||[]).forEach(s=>{ if(parseFloat(s.weight) > max) max = parseFloat(s.weight); });
+      }
+    });
+  });
+  return max;
+}
+
+function renderTreino(){
+  const c = document.getElementById('content');
+  const today = todayStr();
+  const suggested = classifyDay();
+  let wLog = state.workoutLogs[today];
+
+  if(!wLog){
+    c.innerHTML = `
+      <div class="card">
+        <div class="card-title">INICIAR TREINO — ${fmtDate(today)}</div>
+        <div class="label" style="margin-bottom:8px;">Sugestão de hoje: <span class="chip ${suggested}">${suggested}</span></div>
+        <div class="grid2" style="grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <button class="btn ghost small" style="width:100%;" onclick="startWorkout('costas')">COSTAS/BÍCEPS</button>
+          <button class="btn ghost small" style="width:100%;" onclick="startWorkout('peito')">PEITO/TRÍCEPS</button>
+          <button class="btn ghost small" style="width:100%;" onclick="startWorkout('perna')">PERNA</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">HISTÓRICO RECENTE</div>
+        ${renderRecentWorkouts()}
+      </div>
+    `;
+    return;
+  }
+
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-title">
+        TREINO DE HOJE <span class="chip ${wLog.type}">${wLog.type}</span>
+      </div>
+      <div id="ex-list"></div>
+      <button class="btn ghost" onclick="finishWorkout()">FINALIZAR TREINO</button>
+    </div>
+    <div class="card">
+      <div class="card-title">HISTÓRICO RECENTE</div>
+      ${renderRecentWorkouts()}
+    </div>
+  `;
+  renderExList();
+}
+
+function renderExList(){
+  const today = todayStr();
+  const wLog = state.workoutLogs[today];
+  const box = document.getElementById('ex-list');
+  if(!box) return;
+  box.innerHTML = wLog.exercises.map((ex, exi)=>{
+    const pr = bestSetWeight(ex.name);
+    return `
+    <div class="ex-item">
+      <div class="ex-head">${ex.name} ${pr>0?`<span class="pr-tag">PR: ${pr}kg</span>`:''}</div>
+      ${ex.sets.map((s, si)=>`
+        <div class="set-row">
+          <span>${si+1}</span>
+          <input type="number" placeholder="kg" value="${s.weight||''}" oninput="updateSet(${exi},${si},'weight',this.value)">
+          <input type="number" placeholder="reps" value="${s.reps||''}" oninput="updateSet(${exi},${si},'reps',this.value)">
+          <button class="rm-set" onclick="removeSet(${exi},${si})">✕</button>
+        </div>
+      `).join('')}
+      <button class="add-set" onclick="addSet(${exi})">+ SÉRIE</button>
+    </div>
+  `}).join('') || '<div class="empty">Nenhum exercício. Adicione abaixo.</div>';
+
+  box.innerHTML += `
+    <div style="display:flex; gap:8px; margin-top:6px;">
+      <input id="new-ex-name" placeholder="nome do exercício" style="flex:1;">
+      <button class="btn small" style="margin-top:4px;" onclick="addExercise()">+</button>
+    </div>
+  `;
+}
+
+function renderRecentWorkouts(){
+  const dates = Object.keys(state.workoutLogs).sort().reverse().slice(0,6);
+  if(!dates.length) return '<div class="empty">Sem treinos registrados ainda.</div>';
+  return dates.map(d=>{
+    const log = state.workoutLogs[d];
+    return `<div class="row"><span class="label">${fmtDate(d)} <span class="chip ${log.type}">${log.type}</span></span><span class="val">${log.exercises.length} exercícios</span></div>`;
+  }).join('');
+}
+
+async function startWorkout(type){
+  const today = todayStr();
+  const exNames = state.template[type] || [];
+  state.workoutLogs[today] = {
+    type,
+    exercises: exNames.map(n=>({name:n, sets:[{weight:'',reps:''}]}))
+  };
+  await storeSet(SKEY.workoutLogs, state.workoutLogs);
+  render();
+}
+
+async function addExercise(){
+  const input = document.getElementById('new-ex-name');
+  const name = input.value.trim();
+  if(!name) return;
+  const today = todayStr();
+  state.workoutLogs[today].exercises.push({name, sets:[{weight:'',reps:''}]});
+  await storeSet(SKEY.workoutLogs, state.workoutLogs);
+  renderExList();
+}
+
+async function addSet(exi){
+  const today = todayStr();
+  state.workoutLogs[today].exercises[exi].sets.push({weight:'',reps:''});
+  await storeSet(SKEY.workoutLogs, state.workoutLogs);
+  renderExList();
+}
+
+async function removeSet(exi, si){
+  const today = todayStr();
+  state.workoutLogs[today].exercises[exi].sets.splice(si,1);
+  await storeSet(SKEY.workoutLogs, state.workoutLogs);
+  renderExList();
+}
+
+async function updateSet(exi, si, field, value){
+  const today = todayStr();
+  state.workoutLogs[today].exercises[exi].sets[si][field] = value;
+  await storeSet(SKEY.workoutLogs, state.workoutLogs);
+}
+
+async function finishWorkout(){
+  render();
+}
+
+// ---------- DIETA ----------
+function renderDieta(){
+  const c = document.getElementById('content');
+  const today = todayStr();
+  const dLog = state.diet[today] || {cal:0, protein:0, entries:[]};
+  if(!dLog.entries) dLog.entries = [];
+
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-title">METAS DIÁRIAS</div>
+      <label class="field">Calorias alvo (kcal)</label>
+      <input id="cal-target" type="number" value="${state.profile.calTarget}">
+      <label class="field">Proteína alvo (g)</label>
+      <input id="prot-target" type="number" value="${state.profile.proteinTarget}">
+      <button class="btn" onclick="saveTargets()">SALVAR METAS</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        ADICIONAR REFEIÇÃO — ${fmtDate(today)}
+        <span style="display:flex; gap:4px;">
+          <button class="btn ghost small" style="${state.addMode==='db'?'border-color:var(--green);color:var(--green);':''}" onclick="setAddMode('db')">BASE</button>
+          <button class="btn ghost small" style="${state.addMode==='manual'?'border-color:var(--green);color:var(--green);':''}" onclick="setAddMode('manual')">MANUAL</button>
+        </span>
+      </div>
+      ${state.addMode==='db' ? `
+        <label class="field">Alimento</label>
+        <select id="food-select" onchange="updateFoodPreview()">
+          ${state.foodDb.map((f,i)=>`<option value="${i}">${f.name}</option>`).join('')}
+        </select>
+        <label class="field">Peso (g)</label>
+        <input id="food-grams" type="number" placeholder="ex: 150" value="100" oninput="updateFoodPreview()">
+        <div class="row" style="margin-top:10px;">
+          <span class="label">Calculado</span>
+          <span class="val green" id="food-preview">— kcal / —g prot</span>
+        </div>
+        <button class="btn" onclick="addMealFromDb()">REGISTRAR</button>
+        <div style="margin-top:14px; border-top:1px dashed var(--line); padding-top:10px;">
+          <label class="field">Adicionar alimento novo à base (por 100g)</label>
+          <div style="display:flex; gap:6px; margin-top:4px;">
+            <input id="new-food-name" placeholder="nome" style="flex:2;">
+            <input id="new-food-cal" type="number" placeholder="kcal" style="flex:1;">
+            <input id="new-food-prot" type="number" placeholder="prot g" style="flex:1;">
+          </div>
+          <button class="btn ghost small" style="width:100%; margin-top:8px;" onclick="addCustomFood()">+ SALVAR NA BASE</button>
+        </div>
+      ` : `
+        <label class="field">Descrição</label>
+        <input id="meal-desc" placeholder="ex: frango + arroz + feijão">
+        <div class="grid2">
+          <div>
+            <label class="field">Calorias</label>
+            <input id="meal-cal" type="number" placeholder="0">
+          </div>
+          <div>
+            <label class="field">Proteína (g)</label>
+            <input id="meal-prot" type="number" placeholder="0">
+          </div>
+        </div>
+        <button class="btn" onclick="addMeal()">REGISTRAR</button>
+      `}
+    </div>
+  `;
+
+  if(state.addMode === 'db'){
+    setTimeout(updateFoodPreview, 0);
+  }
+
+  c.innerHTML += `
+
+    <div class="card">
+      <div class="card-title">HOJE <span class="val">${dLog.cal||0} kcal / ${dLog.protein||0}g prot</span></div>
+      ${dLog.entries.length ? dLog.entries.map((e,i)=>`
+        <div class="row">
+          <span class="label">${e.desc||'refeição'}</span>
+          <span class="val">${e.cal}kcal / ${e.prot}g <button class="rm-set" onclick="removeMeal(${i})" style="margin-left:6px;">✕</button></span>
+        </div>
+      `).join('') : '<div class="empty">Nenhuma refeição registrada hoje.</div>'}
+    </div>
+  `;
+}
+
+async function saveTargets(){
+  state.profile.calTarget = parseFloat(document.getElementById('cal-target').value) || state.profile.calTarget;
+  state.profile.proteinTarget = parseFloat(document.getElementById('prot-target').value) || state.profile.proteinTarget;
+  await storeSet(SKEY.profile, state.profile);
+  render();
+}
+
+async function addMeal(){
+  const desc = document.getElementById('meal-desc').value.trim();
+  const cal = parseFloat(document.getElementById('meal-cal').value) || 0;
+  const prot = parseFloat(document.getElementById('meal-prot').value) || 0;
+  if(cal===0 && prot===0) return;
+  const today = todayStr();
+  if(!state.diet[today]) state.diet[today] = {cal:0, protein:0, entries:[]};
+  state.diet[today].entries.push({desc, cal, prot});
+  state.diet[today].cal = (state.diet[today].cal||0) + cal;
+  state.diet[today].protein = (state.diet[today].protein||0) + prot;
+  await storeSet(SKEY.diet, state.diet);
+  render();
+}
+
+function setAddMode(mode){
+  state.addMode = mode;
+  renderDieta();
+}
+
+function updateFoodPreview(){
+  const sel = document.getElementById('food-select');
+  const grams = parseFloat(document.getElementById('food-grams').value) || 0;
+  const food = state.foodDb[parseInt(sel.value)];
+  const cal = Math.round(food.cal * grams / 100);
+  const prot = Math.round(food.prot * grams / 100 * 10) / 10;
+  document.getElementById('food-preview').textContent = `${cal} kcal / ${prot}g prot`;
+}
+
+async function addMealFromDb(){
+  const sel = document.getElementById('food-select');
+  const grams = parseFloat(document.getElementById('food-grams').value) || 0;
+  if(!grams) return;
+  const food = state.foodDb[parseInt(sel.value)];
+  const cal = Math.round(food.cal * grams / 100);
+  const prot = Math.round(food.prot * grams / 100 * 10) / 10;
+  const today = todayStr();
+  if(!state.diet[today]) state.diet[today] = {cal:0, protein:0, entries:[]};
+  state.diet[today].entries.push({desc:`${food.name} (${grams}g)`, cal, prot});
+  state.diet[today].cal = (state.diet[today].cal||0) + cal;
+  state.diet[today].protein = (state.diet[today].protein||0) + prot;
+  await storeSet(SKEY.diet, state.diet);
+  render();
+}
+
+async function addCustomFood(){
+  const name = document.getElementById('new-food-name').value.trim();
+  const cal = parseFloat(document.getElementById('new-food-cal').value);
+  const prot = parseFloat(document.getElementById('new-food-prot').value);
+  if(!name || isNaN(cal) || isNaN(prot)) return;
+  state.foodDb.push({name, cal, prot});
+  await storeSet(SKEY.foodDb, state.foodDb);
+  render();
+}
+
+async function removeMeal(i){
+  const today = todayStr();
+  const entry = state.diet[today].entries[i];
+  state.diet[today].cal -= entry.cal;
+  state.diet[today].protein -= entry.prot;
+  state.diet[today].entries.splice(i,1);
+  await storeSet(SKEY.diet, state.diet);
+  render();
+}
+
+// ---------- PESO ----------
+function renderPeso(){
+  const c = document.getElementById('content');
+  const sorted = [...state.weights].sort((a,b)=>a.date.localeCompare(b.date));
+  const first = sorted[0];
+  const last = sorted[sorted.length-1];
+  const diff = first && last ? (last.value - first.value).toFixed(1) : null;
+
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-title">REGISTRAR PESO — ${fmtDate(todayStr())}</div>
+      <div class="weight-log">
+        <input id="weight-input" type="number" step="0.1" placeholder="kg" value="${state.profile.weightKg}">
+        <button class="btn" onclick="logWeight()">SALVAR</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">PROGRESSO ${diff!==null ? `<span class="val ${diff>=0?'green':'red'}">${diff>=0?'+':''}${diff} kg</span>` : ''}</div>
+      ${sorted.length >= 2 ? renderWeightChart(sorted) : '<div class="empty">Registre pelo menos 2 pesagens pra ver o gráfico.</div>'}
+    </div>
+
+    <div class="card">
+      <div class="card-title">HISTÓRICO</div>
+      ${sorted.length ? [...sorted].reverse().slice(0,10).map(w=>`
+        <div class="row"><span class="label">${fmtDate(w.date)}</span><span class="val">${w.value} kg</span></div>
+      `).join('') : '<div class="empty">Nenhum registro ainda.</div>'}
+    </div>
+  `;
+}
+
+function renderWeightChart(sorted){
+  const w = 460, h = 160, pad = 30;
+  const values = sorted.map(s=>s.value);
+  const min = Math.min(...values) - 0.5;
+  const max = Math.max(...values) + 0.5;
+  const range = max - min || 1;
+  const points = sorted.map((s,i)=>{
+    const x = pad + (i/(sorted.length-1||1)) * (w - pad*2);
+    const y = h - pad - ((s.value - min)/range) * (h - pad*2);
+    return `${x},${y}`;
+  });
+  const path = points.map((p,i)=> i===0 ? `M${p}` : `L${p}`).join(' ');
+  const circles = sorted.map((s,i)=>{
+    const [x,y] = points[i].split(',');
+    return `<circle cx="${x}" cy="${y}" r="3" fill="#39ff6a" />`;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto;">
+      <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#22301f" stroke-width="1"/>
+      <path d="${path}" fill="none" stroke="#39ff6a" stroke-width="2"/>
+      ${circles}
+      <text x="${pad}" y="14" fill="#5c7a63" font-size="10">${max.toFixed(1)}kg</text>
+      <text x="${pad}" y="${h-pad+14}" fill="#5c7a63" font-size="10">${min.toFixed(1)}kg</text>
+    </svg>
+  `;
+}
+
+async function logWeight(){
+  const val = parseFloat(document.getElementById('weight-input').value);
+  if(!val) return;
+  const today = todayStr();
+  const existingIdx = state.weights.findIndex(w=>w.date===today);
+  if(existingIdx >= 0) state.weights[existingIdx].value = val;
+  else state.weights.push({date: today, value: val});
+  state.profile.weightKg = val;
+  await storeSet(SKEY.weights, state.weights);
+  await storeSet(SKEY.profile, state.profile);
+  render();
+}
+
+// ---------- SUPLEMENTOS ----------
+function renderSupl(){
+  const c = document.getElementById('content');
+  const today = todayStr();
+  const suppToday = state.supps[today] || {};
+
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-title">CHECKLIST DE HOJE — ${fmtDate(today)}</div>
+      ${state.supplist.map(s=>`
+        <div class="supp-item">
+          <div>
+            <div class="supp-name">${s.name}</div>
+            <div class="supp-sub">${s.sub}</div>
+          </div>
+          <div class="check ${suppToday[s.id]?'done':''}" onclick="toggleSupp('${s.id}')">${suppToday[s.id]?'✓':''}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-title">STREAK — CREATINA</div>
+      <div class="row"><span class="label">Dias consecutivos</span><span class="val amber">${calcStreak('creatina')} dias 🔥</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">SOBRE OS SUPLEMENTOS</div>
+      <div class="row"><span class="label">Creatina</span><span class="val green">alta evidência</span></div>
+      <div class="row"><span class="label">Whey</span><span class="val green">prático p/ meta proteica</span></div>
+      <div class="row"><span class="label">Citrulina</span><span class="val amber">evidência moderada</span></div>
+    </div>
+  `;
+}
+
+function calcStreak(suppId){
+  let streak = 0;
+  let d = new Date();
+  while(true){
+    const key = d.toISOString().slice(0,10);
+    const log = state.supps[key];
+    if(log && log[suppId]){
+      streak++;
+      d.setDate(d.getDate()-1);
+    } else break;
+  }
+  return streak;
+}
+
+async function toggleSupp(id){
+  const today = todayStr();
+  if(!state.supps[today]) state.supps[today] = {};
+  state.supps[today][id] = !state.supps[today][id];
+  await storeSet(SKEY.supps, state.supps);
+  render();
+}
+
+// ---------- RENDER DISPATCH ----------
+function render(){
+  renderTabs();
+  if(state.tab==='hoje') renderHoje();
+  else if(state.tab==='treino') renderTreino();
+  else if(state.tab==='dieta') renderDieta();
+  else if(state.tab==='peso') renderPeso();
+  else if(state.tab==='supl') renderSupl();
+}
+
+(async function init(){
+  await loadAll();
+  render();
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+</script>
+</body>
+</html>
